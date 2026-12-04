@@ -32,6 +32,7 @@ const {
 const { AUTH_TOKEN, REDIS_CACHE_TOKEN } = getConfig().tokens;
 
 export async function fetchMeteoblueData<T>(endpoint: string): Promise<T> {
+    console.info("Inside of fetchMetoblueData()");
     const apiKey = process.env.METEOBLUE_API_KEY;
     const lat = process.env.LAT;
     const lon = process.env.LON;
@@ -43,6 +44,7 @@ export async function fetchMeteoblueData<T>(endpoint: string): Promise<T> {
     const forecastDays = process.env.FORECAST_DAYS || 1;
 
     try {
+        console.info("About to call the meteoBlue endpoint");
         const response = await axios.get(endpoint, {
             params: {
                 lat, 
@@ -56,16 +58,23 @@ export async function fetchMeteoblueData<T>(endpoint: string): Promise<T> {
                 forecast_days: forecastDays
             }
         })
-        return response.data;
+        let data = response.data;
+        console.info("successful!, response: ", data);
+        // return response.data;
+        return data;
     } catch (error) {
+        console.info("an error occurred!!!", error);
+
         throw error;
     }
 }
 
 export async function cacheResult(endpoint: string, cache_endpoint: string, params: string, data: MeteoblueBaseResponse | MeteoblueCurrentSlice) {
+    console.info("Inside of cacheResult()");
     try {
         const payload = { endpoint: endpoint, params: params, data: data }
-        await axios.post(
+        console.info("payload: ", payload);
+        let response = await axios.post(
             cache_endpoint, 
             payload,
             {
@@ -73,8 +82,10 @@ export async function cacheResult(endpoint: string, cache_endpoint: string, para
                     'Authorization': `Bearer ${REDIS_CACHE_TOKEN}`
                 }
             }
-        )
+        );
+        console.info("response: ", response);
     } catch (error) {
+        console.info("error caching!");
         const message = error instanceof Error ? error.message : String(error);
         console.warn(`Cache upload error: ${message}`)
     }
